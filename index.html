@@ -1,0 +1,185 @@
+<script type="text/javascript">
+  var gk_isXlsx = false;
+  var gk_xlsxFileLookup = {};
+  var gk_fileData = {};
+  function filledCell(cell) {
+    return cell !== '' && cell != null;
+  }
+  function loadFileData(filename) {
+    if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+      try {
+        var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+        var firstSheetName = workbook.SheetNames[0];
+        var worksheet = workbook.Sheets[firstSheetName];
+
+        // Convert sheet to JSON to filter blank rows
+        var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+        // Filter out blank rows (rows where all cells are empty, null, or undefined)
+        var filteredData = jsonData.filter(row => row.some(filledCell));
+
+        // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+        var headerRowIndex = filteredData.findIndex((row, index) =>
+          row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+        );
+        // Fallback
+        if (headerRowIndex === -1 || headerRowIndex > 25) {
+          headerRowIndex = 0;
+        }
+
+        // Convert filtered JSON back to CSV
+        var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+        csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+        return csv;
+      } catch (e) {
+        console.error(e);
+        return "";
+      }
+    }
+    return gk_fileData[filename] || "";
+  }
+</script>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vagif Bakhshaliyev - Personal Website</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+      color: #e5e7eb;
+    }
+
+    .section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: rgba(31, 41, 55, 0.9);
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .skill-card {
+      background: linear-gradient(45deg, #3b82f6, #1d4ed8);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      transition: transform 0.3s ease;
+    }
+
+    .skill-card:hover {
+      transform: scale(1.05);
+    }
+
+    .image {
+      width: 250px;
+    }
+    nav {
+      background: rgba(17, 24, 39, 0.95);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="fixed w-full top-0 z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-blue-400">Vagif Bakhshaliyev</h1>
+        <div class="space-x-6">
+          <a href="#about" class="text-gray-300 hover:text-blue-400 transition">About</a>
+          <a href="#skills" class="text-gray-300 hover:text-blue-400 transition">Skills</a>
+          <a href="#experience" class="text-gray-300 hover:text-blue-400 transition">Experience</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- About Section -->
+  <section id="about" class="section">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center card">
+      <h2 class="text-4xl font-extrabold text-blue-400 mb-6">About Me</h2>
+      
+      <p class="text-lg text-gray-200">
+        I'm Vagif Bakhshaliyev, a second-year Computer Science student at the Beijing Institute of Technology, deeply
+        passionate about cybersecurity. Over the past two years, I’ve dedicated myself to self-directed learning and
+        hands-on work in the field, building expertise in secure software development and IoT security. As an
+        entrepreneur, I’ve founded two startups and co-founded three others, currently serving as CEO of an IoT security
+        project with my team, <em>C is Better</em>, where I drive innovation and technical excellence.
+      </p>
+      <img src="vagif.jpg" alt="" class="image mx-auto mb-4 mt-4 border-4 border-blue-400">
+    </div>
+  </section>
+
+  <!-- Skills Section -->
+  <section id="skills" class="section">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center card">
+      <h2 class="text-4xl font-extrabold text-blue-400 mb-6">Skills</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="skill-card text-white">C Programming</div>
+        <div class="skill-card text-white">C++ Programming</div>
+        <div class="skill-card text-white">Python Programming</div>
+        <div class="skill-card text-white">Django Backend Development</div>
+        <div class="skill-card text-white">DevSecOps (Learning)</div>
+        <div class="skill-card text-white">Cloud Security (Learning)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience Section -->
+  <section id="experience" class="section">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 card">
+      <h2 class="text-4xl font-extrabold text-blue-400 mb-6 text-center">Experience & Projects</h2>
+      <div class="space-y-8">
+        <div>
+          <h3 class="text-2xl font-semibold text-gray-100">CEO & Developer, IoT Security Project (C is Better)</h3>
+          <p class="text-gray-400">2023 - Present</p>
+          <p class="text-gray-200">Leading a team focused on IoT security solutions. I contribute to frontend and
+            backend development using Django and manage DevOps for the project’s website, ensuring robust and secure
+            deployments.</p>
+        </div>
+        <div>
+          <h3 class="text-2xl font-semibold text-gray-100">Founder, Two Startups</h3>
+          <p class="text-gray-400">2022 - Present</p>
+          <p class="text-gray-200">Founded two startups, driving innovation in technology and cybersecurity through
+            strategic vision and technical development.</p>
+        </div>
+        <div>
+          <h3 class="text-2xl font-semibold text-gray-100">Co-Founder, Three Startups</h3>
+          <p class="text-gray-400">2022 - Present</p>
+          <p class="text-gray-200">Collaborated as a co-founder in three ventures, contributing to technical development
+            and strategic planning in cybersecurity and tech.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Smooth Scroll JavaScript -->
+  <script>
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>
